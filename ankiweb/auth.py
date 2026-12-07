@@ -28,7 +28,7 @@ from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatc
 LOGGER = logging.getLogger("ankiweb.auth")
 COOKIE = "ankiweb_session"
 CSRF_COOKIE = "ankiweb_csrf"
-OPEN_PATHS = frozenset({"/login", "/healthz"})
+OPEN_PATHS = frozenset({"/login", "/healthz", "/sw.js"})
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 
 _HASHER = PasswordHasher(type=Type.ID)

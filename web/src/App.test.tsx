@@ -175,4 +175,17 @@ describe('Language Trainer', () => {
     expect(JSON.parse(String(answerCalls[0][1]?.body)).continue_session).toBe(true);
     expect(JSON.parse(String(answerCalls[1][1]?.body)).continue_session).toBe(false);
   });
+
+  it('hides the import form when the server rejects the session', async () => {
+    vi.mocked(fetch).mockImplementation(async (input: RequestInfo | URL) =>
+      String(input).includes('/api/lesson-cards/receipts')
+        ? Response.json({ detail: 'authentication required' }, { status: 401 })
+        : Response.json(today(String(input).includes('english') ? 'english' : 'spanish', 0)));
+    render(<App />);
+    await screen.findByLabelText('План на сегодня загружен');
+    fireEvent.click(screen.getByRole('button', { name: 'Импорт урока' }));
+    expect(await screen.findByRole('heading', { name: 'Требуется авторизация' })).toBeInTheDocument();
+    expect(screen.queryByText('Новый импорт')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Перейти к входу' })).toHaveAttribute('href', '/login');
+  });
 });

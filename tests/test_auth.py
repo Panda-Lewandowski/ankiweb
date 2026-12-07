@@ -73,12 +73,19 @@ def test_invalid_auth_configuration_fails_closed(tmp_path: Path):
 
 
 def test_gate_protects_pages_api_docs_and_detailed_health(tmp_path: Path):
-    with TestClient(create_app(_settings(tmp_path))) as client:
+    trainer_dir = tmp_path / "trainer"
+    trainer_dir.mkdir()
+    (trainer_dir / "sw.js").write_text("self.registration.unregister();")
+    with TestClient(create_app(_settings(tmp_path, trainer_dir=trainer_dir))) as client:
         assert client.get("/deckbrowser", follow_redirects=False).status_code == 303
         assert client.get("/docs", follow_redirects=False).status_code == 303
         assert client.get("/openapi.json", follow_redirects=False).status_code == 303
         assert client.get("/api/health").status_code == 401
         assert client.get("/api/lesson-cards/receipts").status_code == 401
+        assert client.post("/api/lesson-cards/batch", json={}).status_code == 401
+        worker = client.get("/sw.js", follow_redirects=False)
+        assert worker.status_code == 200
+        assert worker.headers["cache-control"] == "no-store"
         assert client.get("/healthz").json() == {"ok": True}
         assert client.get("/login", follow_redirects=False).status_code == 200
 

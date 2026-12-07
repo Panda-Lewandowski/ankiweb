@@ -24,6 +24,8 @@ def build_trainer_router(frontend_dir: Path) -> APIRouter:
             return PlainTextResponse("not found", status_code=404)
         immutable = path.startswith("assets/") and "." in Path(path).name
         headers = {"Cache-Control": "public, max-age=31536000, immutable"} if immutable else {}
+        if path == "sw.js":
+            headers["Cache-Control"] = "no-store"
         return FileResponse(target, media_type=_mime(path), headers=headers)
 
     @router.get("/")
@@ -35,7 +37,7 @@ def build_trainer_router(frontend_dir: Path) -> APIRouter:
             return Response(
                 secure_html_shell(index.read_text(encoding="utf-8")),
                 media_type="text/html",
-                headers={"Cache-Control": "no-cache"},
+                headers={"Cache-Control": "private, no-store"},
             )
         return PlainTextResponse(
             "Language Trainer frontend is not built. Run: npm --prefix web run build",

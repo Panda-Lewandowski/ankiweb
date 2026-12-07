@@ -46,6 +46,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (response.status === 204) return null as T;
   if (!response.ok) {
+    if (response.status === 401) window.dispatchEvent(new Event('language-trainer:auth-required'));
     const body = await response.json().catch(() => null) as { detail?: string } | null;
     throw new ApiError(body?.detail ?? 'Не удалось выполнить запрос.', response.status);
   }
@@ -63,6 +64,7 @@ async function requestAudio(path: string): Promise<Blob> {
     throw new ApiError('Не удалось получить аудио: связь с сервером потеряна.');
   }
   if (!response.ok) {
+    if (response.status === 401) window.dispatchEvent(new Event('language-trainer:auth-required'));
     const body = await response.json().catch(() => null) as { detail?: string } | null;
     throw new ApiError(body?.detail ?? 'Не удалось получить аудио.', response.status);
   }
